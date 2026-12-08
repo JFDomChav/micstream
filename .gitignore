@@ -1,0 +1,95 @@
+# ==========================================================================
+# MicStream · reglas de exclusión
+# ==========================================================================
+
+# --- Sistema y editores ---------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.iml
+.cache/
+.opencode/
+.playwright-mcp/
+
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+PC/build/
+PC/dist/
+PC/*.spec
+PC/micstream_native.dll
+PC/micstream_native.lib
+PC/profiles.db
+PC/overlay_config.json
+PC/addons_config.json
+PC/micstream_selfcheck.txt
+PC/nope.json
+
+# --- Android / Gradle -----------------------------------------------------
+Android/.gradle/
+Android/build/
+Android/app/build/
+Android/local.properties
+Android/.idea/
+Android/captures/
+Android/.externalNativeBuild/
+Android/.cxx/
+*.apk
+*.aab
+*.hprof
+*.keystore
+*.jks
+# Android/gradle/wrapper/gradle-wrapper.jar se conserva a propósito.
+
+# --- Rust -----------------------------------------------------------------
+target/
+PC-Rust/dist/
+PC-Rust/build/
+PC-Rust/*.exe
+PC-Rust/*.pdb
+*.profraw
+*.profdata
+
+# --- Artefactos de ejecución y diagnóstico --------------------------------
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.stackdump
+*.db-journal
+*.db-wal
+*.db-shm
+profiles.db
+overlay_config.json
+addons_config.json
+micstream_selfcheck.txt
+nope.json
+
+# --- Documentación interactiva local (no se versiona) ---------------------
+dev/declick-spa/
+dev/denoise-spa/
+
+# Artefactos locales
+*.apk
+*.aab
+.exe
+.dll
+*.db
+.venv/
+local.properties
+

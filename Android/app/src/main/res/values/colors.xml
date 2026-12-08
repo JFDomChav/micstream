@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="teal">#0E7C66</color>
+    <color name="ic_launcher_background">#0E7C66</color>
+
+    <color name="background">#F4F6F8</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="accent">#0E7C66</color>
+    <color name="accent_dark">#0A6351</color>
+    <color name="accent_light">#E6F2EF</color>
+    <color name="text_primary">#1F2933</color>
+    <color name="text_muted">#6B7280</color>
+    <color name="border">#E2E8F0</color>
+    <color name="success">#0E7C66</color>
+</resources>

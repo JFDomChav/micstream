@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicStream · Simulador del flujo de datos</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">MS</div>
+    <div class="brand-text">
+      <h1>MicStream</h1>
+      <p>Simulación del flujo de datos · micrófono Android → UDP cifrado → receptor PC</p>
+    </div>
+  </div>
+
+  <div class="transport">
+    <button id="btnPlay" class="btn btn-primary">
+      <span class="btn-icon" id="playIcon">▶</span><span id="playLabel">Iniciar</span>
+    </button>
+    <button id="btnReset" class="btn" title="Reiniciar la sesión (nuevo session id)">Reiniciar</button>
+    <div class="seg" id="speedSeg" role="group" aria-label="Velocidad de simulación">
+      <button data-speed="0.25">0,25×</button>
+      <button data-speed="1" class="on">1×</button>
+      <button data-speed="2">2×</button>
+      <button data-speed="4">4×</button>
+      <button data-speed="8">8×</button>
+    </div>
+  </div>
+
+  <div class="topstats">
+    <div class="tstat"><label>reloj</label><b id="tClock">0,0 s</b></div>
+    <div class="tstat"><label>paquetes/s</label><b id="tPps">0</b></div>
+    <div class="tstat"><label>kbit/s</label><b id="tKbps">0</b></div>
+    <div class="tstat"><label>último paq.</label><b id="tPkt">—</b></div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============================ CONTROLES ============================ -->
+  <aside class="panel controls">
+    <h2 class="panel-title">Emisor <span class="sub">Android</span></h2>
+
+    <div class="group">
+      <label class="lbl">Preset de captura</label>
+      <div class="seg seg-block" id="presetSeg">
+        <button data-preset="voz">Voz<em>16 kHz · 20 ms</em></button>
+        <button data-preset="musica">Música<em>44,1 kHz · 5 ms</em></button>
+        <button data-preset="opus" class="on">Opus<em>48 kHz · 10 ms</em></button>
+      </div>
+      <div class="hint" id="presetHint"></div>
+    </div>
+
+    <div class="group">
+      <label class="lbl">Señal de prueba</label>
+      <select id="signalSel" class="select">
+        <option value="voz">Voz (fuente glotal + formantes)</option>
+        <option value="musica">Música (arpegio + percusión)</option>
+        <option value="sweep">Barrido 80 Hz → 32 kHz</option>
+        <option value="ruido">Ruido rosa</option>
+        <option value="silencio">Silencio</option>
+      </select>
+    </div>
+
+    <div class="group">
+      <label class="lbl">Deriva del reloj del móvil</label>
+      <div class="slider-row">
+        <input type="range" id="driftRange" min="-1500" max="1500" step="10" value="0">
+        <output id="driftOut">0 ppm</output>
+      </div>
+      <div class="hint">Reloj de cristal del teléfono frente al del PC. El receptor lo
+        compensa estirando o comprimiendo el audio ±0,1 %.</div>
+    </div>
+
+    <div class="group">
+      <label class="lbl">Parones del hilo de captura</label>
+      <div class="slider-row">
+        <input type="range" id="stallRange" min="0" max="40" step="1" value="0">
+        <output id="stallOut">0 %</output>
+      </div>
+      <div class="hint">Probabilidad de que Android no programe el hilo (throttling en
+        segundo plano). Cada parón dura 40–400 ms. El audio <b>no</b> se descarta:
+        se acumula y se envía en ráfaga. Solo hay reanclaje de cadencia si el retraso
+        supera <code>chunkMs·16 + 50</code> ms.</div>
+    </div>
+
+    <h2 class="panel-title">Red <span class="sub">WiFi LAN</span></h2>
+
+    <div class="group">
+      <label class="lbl">Perfil de conexión</label>
+      <select id="profileSel" class="select"></select>
+    </div>
+
+    <div class="group">
+      <label class="lbl">Latencia base <span class="unit">ms</span></label>
+      <div class="slider-row">
+        <input type="range" id="latRange" min="1" max="200" step="1" value="12">
+        <output id="latOut">12</output>
+      </div>
+      <label class="lbl">Jitter <span class="unit">ms (σ)</span></label>
+      <div class="slider-row">
+        <input type="range" id="jitRange" min="0" max="100" step="1" value="4">
+        <output id="jitOut">4</output>
+      </div>
+      <label class="lbl">Pérdida <span class="unit">%</span></label>
+      <div class="slider-row">
+        <input type="range" id="lossRange" min="0" max="30" step="0.1" value="0.2">
+        <output id="lossOut">0,2</output>
+      </div>
+      <label class="lbl">Reordenación <span class="unit">%</span></label>
+      <div class="slider-row">
+        <input type="range" id="reoRange" min="0" max="20" step="0.1" value="0.15">
+        <output id="reoOut">0,15</output>
+      </div>
+    </div>
+
+    <h2 class="panel-title">Receptor <span class="sub">PC · Python</span></h2>
+
+    <div class="group switches">
+      <label class="switch"><input type="checkbox" id="swFeedback" checked><span></span>Realimentación (1 Hz)</label>
+      <label class="switch"><input type="checkbox" id="swPlc" checked><span></span>Ocultación PLC</label>
+      <label class="switch"><input type="checkbox" id="swDrift" checked><span></span>Control de deriva</label>
+      <label class="switch"><input type="checkbox" id="swTrim" checked><span></span>Empalme de silencios</label>
+      <label class="switch"><input type="checkbox" id="swNet" checked><span></span>Red activa</label>
+    </div>
+
+    <div class="group">
+      <label class="lbl">Velocidad de salida</label>
+      <select id="outRateSel" class="select">
+        <option value="44100">44100 Hz</option>
+        <option value="48000" selected>48000 Hz</option>
+        <option value="96000">96000 Hz</option>
+      </select>
+      <div class="hint">El remuestreador polyfase (48 taps) convierte de la tasa del
+        preset a la del dispositivo y aplica los ppm.</div>
+    </div>
+
+    <div class="group">
+      <button id="btnSelftest" class="btn btn-wide">Ejecutar autoverificación criptográfica</button>
+      <div id="selftestOut" class="selftest"></div>
+    </div>
+  </aside>
+
+  <!-- ============================== ESCENARIO ============================ -->
+  <section class="stage">
+    <canvas id="topoCanvas"></canvas>
+    <div class="stage-legend" id="topoLegend"></div>
+  </section>
+
+  <!-- =============================== MÉTRICAS ============================ -->
+  <aside class="panel metrics">
+    <h2 class="panel-title">Telemetría en vivo</h2>
+
+    <div class="metric-grid">
+      <div class="metric"><label>Jitter buffer</label><b id="mJitter">0</b><small id="mJitterSub">paquetes</small></div>
+      <div class="metric"><label>Relleno objetivo</label><b id="mFill">3</b><small>paquetes</small></div>
+      <div class="metric"><label>Pérdida estimada</label><b id="mLoss">0,00 %</b><small id="mLossSub">0 bp</small></div>
+      <div class="metric"><label>Velocidad aplicada</label><b id="mPpm">0</b><small>ppm</small></div>
+    </div>
+
+    <h3 class="mini-title">Latencia</h3>
+    <div class="metric-grid">
+      <div class="metric"><label>Red (1 sentido)</label><b id="mNet">0</b><small>ms medios</small></div>
+      <div class="metric"><label>Jitter + salida</label><b id="mBuf">0</b><small>ms</small></div>
+      <div class="metric"><label>COLA</label><b id="mCola">0</b><small>ms</small></div>
+      <div class="metric"><label>Total extremo a extremo</label><b id="mE2e">0</b><small>ms</small></div>
+    </div>
+
+    <h3 class="mini-title">Contadores del receptor</h3>
+    <table class="kv">
+      <tr><td>Recibidos</td><td id="cRecv">0</td></tr>
+      <tr><td>Packets concatenados</td><td id="cCat">0</td></tr>
+      <tr><td>Underruns</td><td id="cUnder" class="warn">0</td></tr>
+      <tr><td>Ocultado por PLC</td><td id="cConc">0 ms</td></tr>
+      <tr><td>Duplicados</td><td id="cDup">0</td></tr>
+      <tr><td>Tardíos / perdidos</td><td id="cDrop">0</td></tr>
+      <tr><td>Errores de autenticación</td><td id="cAuth">0</td></tr>
+      <tr><td>Re-encaminamientos (seq)</td><td id="cResync">0</td></tr>
+      <tr><td>Empalmes de silencio</td><td id="cSplice">0</td></tr>
+      <tr><td>Reinicios de latencia</td><td id="cReset">0</td></tr>
+    </table>
+
+    <h3 class="mini-title">Contadores del emisor</h3>
+    <table class="kv">
+      <tr><td>session id</td><td id="cSession">—</td></tr>
+      <tr><td>puerto de feedback</td><td id="cFbPort">—</td></tr>
+      <tr><td>Datagramas enviados</td><td id="cSent">0</td></tr>
+      <tr><td>Búfer triple</td><td id="cTriple">—</td></tr>
+      <tr><td>Redundantes</td><td id="cRed">0</td></tr>
+      <tr><td>Coste medio de envío</td><td id="cSendMs">0 µs</td></tr>
+      <tr><td>Feedback recibidos</td><td id="cFb">0</td></tr>
+      <tr><td>Intervalo de feedback</td><td id="cFbInt">—</td></tr>
+      <tr><td>RTT audio→feedback</td><td id="cRtt">—</td></tr>
+      <tr><td>Redundancia activa</td><td id="cDuping">no</td></tr>
+    </table>
+  </aside>
+</main>
+
+<!-- =============================== PANELES ============================== -->
+<section class="panels">
+  <nav class="tabs" id="tabs">
+    <button data-tab="packet" class="on">Paquete</button>
+    <button data-tab="buffers">Búferes</button>
+    <button data-tab="buffer">Jitter buffer</button>
+    <button data-tab="drift">Deriva de reloj</button>
+    <button data-tab="latency">Latencia</button>
+    <button data-tab="audio">Audio y espectro</button>
+    <button data-tab="log">Registro</button>
+  </nav>
+
+  <!-- PAQUETE -->
+  <div class="tabpane on" data-pane="packet">
+    <div class="pane-head">
+      <h3>Inspección del datagrama UDP en vuelo</h3>
+      <p>Byte a byte del último paquete emitido por el teléfono: la cabecera v2 de 23 B es
+        el <em>associated data</em> de AES-GCM y el nonce de 12 B no viaja (se deriva de
+        <code>session‖seq</code>).</p>
+    </div>
+    <div class="packet-layout">
+      <div class="hexdump">
+        <div class="hexhead" id="hexHead"></div>
+        <canvas id="hexCanvas"></canvas>
+      </div>
+      <div class="packet-side">
+        <div id="packetFields" class="fields"></div>
+        <div class="nonce-box">
+          <h4>Derivación del nonce</h4>
+          <div class="nonce-row">
+            <span class="ntag">session</span><code id="nonceA">—</code>
+          </div>
+          <div class="nonce-row">
+            <span class="ntag">seq</span><code id="nonceB">—</code>
+          </div>
+          <div class="nonce-row">
+            <span class="ntag">0x00000000</span><code>—</code>
+          </div>
+          <div class="nonce-sum">⇒ <code id="nonceFull">—</code></div>
+          <p class="note">Único por <code>(clave, session, seq)</code>: nunca se reutiliza.</p>
+        </div>
+        <div class="size-box">
+          <h4>Presupuesto del datagrama</h4>
+          <div id="sizeBreak" class="sizebar"></div>
+          <div id="sizeLegend" class="sizelegend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÚFERES -->
+  <div class="tabpane" data-pane="buffers">
+    <div class="pane-head">
+      <h3>Búfer triple del emisor y ensamblado del receptor</h3>
+      <p>El emisor acumula la captura en <b>tres ranuras</b>: graba en la 1, la llena y la
+        convierte en paquete, sigue con la 2, luego con la 3 y al terminar la 3 vuelve a
+        empezar por la 1. El receptor recibe esos paquetes, los decodifica y los
+        <b>concatena</b> uno detrás de otro en el flujo que entrega al dispositivo en
+        bloques de 5 ms.</p>
+    </div>
+    <canvas id="tbufCanvas"></canvas>
+    <div class="buffer-legend">
+      <span><i class="sw slot"></i>ranura en la que se está grabando</span>
+      <span><i class="sw slotidle"></i>ranura esperando su turno</span>
+      <span><i class="sw pk"></i>paquete concatenado en el receptor</span>
+      <span><i class="sw conc"></i>hueco rellenado por el PLC</span>
+      <span class="legend-note">cada ranura llena sale como un paquete; el ciclo de tres
+        ranuras se repite sin parar</span>
+    </div>
+    <div class="buffer-stats" id="tbufStats"></div>
+  </div>
+
+  <!-- JITTER BUFFER -->
+  <div class="tabpane" data-pane="buffer">
+    <div class="pane-head">
+      <h3>Jitter buffer <span class="sub">PC/jitter_buffer.py · capacidad 64</span></h3>
+      <p>Cada casilla es un <code>seq</code>. Los paquetes llegan desordenados por el jitter
+        de red y se sirven siempre por el <code>seq</code> más bajo pendiente.</p>
+    </div>
+    <canvas id="bufferCanvas"></canvas>
+    <div class="buffer-legend">
+      <span><i class="sw ok"></i>pendiente en el búfer</span>
+      <span><i class="sw served"></i>servido</span>
+      <span><i class="sw lost"></i>perdido (la red lo descartó)</span>
+      <span><i class="sw dupmark"></i>llegó su copia redundante</span>
+      <span><i class="sw conc"></i>PLC: ms ocultados en esa casilla</span>
+      <span class="legend-note">la fila inferior marca el audio sintético que rellenó el hueco</span>
+    </div>
+    <div class="buffer-stats" id="bufferStats"></div>
+  </div>
+
+  <!-- DERIVA -->
+  <div class="tabpane" data-pane="drift">
+    <div class="pane-head">
+      <h3>Corrección de deriva de reloj</h3>
+      <p>El controlador de <code>PC/pipeline.py</code> mide el error de nivel del búfer con
+        zona muerta ±1 paquete y un integrador, y aplica la corrección al remuestreador en
+        pasos de ±50 ppm por bloque de 5 ms. Tope: ±1000 ppm (0,1 %).</p>
+    </div>
+    <canvas id="driftCanvas"></canvas>
+    <div class="formula">
+      <code>error = relleno − media_movimiento(nivel)</code>
+      <code>e = zona_muerta(error, ±1 paq.)</code>
+      <code>ppm = 25·e + ∫5·e , recortado a ±1000 y limitado a ±20 por ajuste</code>
+      <code>resampler.set_speed(ppm) → num = 1 000 000 + ppm   (ppm > 0 ⇒ se reproduce más rápido)</code>
+    </div>
+    <h3 class="mini-title">Nivel del búfer: lo que el controlador mide</h3>
+    <canvas id="driftLevelCanvas"></canvas>
+    <div class="buffer-stats" id="driftStats"></div>
+  </div>
+
+  <!-- LATENCIA -->
+  <div class="tabpane" data-pane="latency">
+    <div class="pane-head">
+      <h3>Presupuesto de latencia</h3>
+      <p>Dos medidas complementarias: <code>latency_buffer_ms</code> (independiente de los
+        relojes) y <code>latency_cola_ms</code>, medida en el reloj del emisor.</p>
+    </div>
+    <div class="waterfall" id="waterfall"></div>
+    <canvas id="latencyCanvas"></canvas>
+    <div class="buffer-stats" id="latencyStats"></div>
+  </div>
+
+  <!-- AUDIO -->
+  <div class="tabpane" data-pane="audio">
+    <div class="pane-head">
+      <h3>Salida del receptor</h3>
+      <p>Bloques de 5 ms que <code>sounddevice</code> reproduce. Las franjas sombread son
+        audio generado por el PLC.</p>
+    </div>
+    <canvas id="waveCanvas"></canvas>
+    <div class="spectro-wrap">
+      <canvas id="spectroCanvas"></canvas>
+      <div class="spectro-axis"><span id="specLo">0</span><span id="specMid">—</span><span id="specHi">—</span></div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="tabpane" data-pane="log">
+    <div class="pane-head">
+      <h3>Registro de eventos</h3>
+      <p>Sucesos del pipeline, en orden cronológico inverso.</p>
+    </div>
+    <div id="logView" class="log"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Puerto de simulación de <code>Android/</code> (Kotlin) y <code>PC/</code> (Python).
+     Cifrado, protocolo, jitter buffer, PLC, remuestreador y controlador de deriva están
+     implementados con las mismas constantes y fórmulas que el código real — incluido el
+     vector cross-language de <code>PacketBuilderTest.kt</code>.</p>
+</footer>
+
+<script src="js/core/crypto.js"></script>
+<script src="js/core/protocol.js"></script>
+<script src="js/core/dsp.js"></script>
+<script src="js/core/receiver.js"></script>
+<script src="js/core/sender.js"></script>
+<script src="js/core/network.js"></script>
+<script src="js/core/sim.js"></script>
+<script src="js/ui/charts.js"></script>
+<script src="js/ui/topology.js"></script>
+<script src="js/ui/inspector.js"></script>
+<script src="js/ui/app.js"></script>
+</body>
+</html>

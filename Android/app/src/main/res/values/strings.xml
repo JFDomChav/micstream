@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MicStream</string>
+    <string name="subtitle">Micrófono del celular → PC (UDP cifrado)</string>
+    <string name="profile_section">PERFIL</string>
+    <string name="connection_section">CONEXIÓN</string>
+    <string name="preset_label">Calidad del audio</string>
+    <string name="ip_hint">IP del PC (ej. 192.168.1.10)</string>
+    <string name="port_hint">Puerto (default 5004)</string>
+    <string name="password_hint">Contraseña compartida</string>
+    <string name="start">Iniciar transmisión</string>
+    <string name="profile_label">Perfil:</string>
+    <string name="save_profile">Guardar</string>
+    <string name="delete_profile">Eliminar</string>
+    <string name="drive_play">Reproducir música desde Drive</string>
+    <string name="pause">Pausar</string>
+    <string name="drive_title">Drive</string>
+    <string name="drive_subtitle">Elige el client_secret JSON de Google Cloud y navega hasta tu carpeta de música. Se transmite al PC tal cual se decodifica.</string>
+    <string name="drive_pick_client">client_secret</string>
+    <string name="drive_connect">Conectar</string>
+    <string name="drive_logout">Salir</string>
+    <string name="drive_hint">OAuth con redirect de loopback (127.0.0.1). No se sube nada: solo se lee de Drive. El token se guarda en este dispositivo.</string>
+</resources>
