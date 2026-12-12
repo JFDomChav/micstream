@@ -1,0 +1,1832 @@
+// MicStream · UI Slint
+// Paleta plana: #6380A6 #95A7BB #F9F6EB #5EADF2 #547326
+
+export struct StatTile {
+    label: string,
+    value: string,
+}
+
+export struct StatPair {
+    l1: string,
+    v1: string,
+    l2: string,
+    v2: string,
+}
+
+global Palette {
+    out property <color> blue: #6380A6;
+    out property <color> gray: #95A7BB;
+    out property <color> cream: #F9F6EB;
+    out property <color> sky: #5EADF2;
+    out property <color> leaf: #547326;
+    out property <color> leaf-dark: #46621F;
+    out property <color> ink: #2E4459;
+    out property <color> ink2: #4F6B8A;
+    out property <color> ink3: #7C90A8;
+    out property <color> card: #FFFCF2;
+    out property <color> line: #6380A642;
+    out property <color> line2: #6380A66B;
+    out property <color> field: #95A7BB22;
+    out property <color> hover: #95A7BB38;
+    out property <color> sky-soft: #5EADF229;
+    out property <color> leaf-soft: #54732621;
+    out property <color> gray-soft: #95A7BB38;
+}
+
+component Ico inherits Path {
+    in property <string> cmds: "";
+    in property <length> size: 18px;
+    in property <color> color: Palette.ink2;
+    in property <length> sw: 1.7px;
+    in property <float> vb: 24;
+
+    width: root.size;
+    height: root.size;
+    viewbox-width: root.vb;
+    viewbox-height: root.vb;
+    fit: contain;
+    commands: root.cmds;
+    stroke: root.color;
+    stroke-width: root.sw;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+    fill: transparent;
+}
+
+component FillIco inherits Path {
+    in property <string> cmds: "";
+    in property <length> size: 18px;
+    in property <color> color: Palette.ink2;
+    in property <float> vb: 24;
+
+    width: root.size;
+    height: root.size;
+    viewbox-width: root.vb;
+    viewbox-height: root.vb;
+    fit: contain;
+    commands: root.cmds;
+    fill: root.color;
+    stroke-width: 0px;
+}
+
+// Icono pensado para ir dentro de un HorizontalLayout: el contenedor ocupa
+// todo el alto de la fila y el icono se centra verticalmente, evitando que
+// quede pegado arriba cuando la fila es más alta que el propio icono.
+component RowIco inherits Rectangle {
+    in property <string> cmds: "";
+    in property <length> size: 18px;
+    in property <color> tint: Palette.ink2;
+    in property <length> sw: 1.7px;
+    in property <float> vb: 24;
+
+    width: root.size;
+    vertical-stretch: 1;
+    background: transparent;
+
+    Ico {
+        cmds: root.cmds;
+        size: root.size;
+        sw: root.sw;
+        vb: root.vb;
+        color: root.tint;
+        x: 0;
+        y: (parent.height - self.height) / 2;
+    }
+}
+
+component RowFillIco inherits Rectangle {
+    in property <string> cmds: "";
+    in property <length> size: 18px;
+    in property <color> tint: Palette.ink2;
+    in property <float> vb: 24;
+
+    width: root.size;
+    vertical-stretch: 1;
+    background: transparent;
+
+    FillIco {
+        cmds: root.cmds;
+        size: root.size;
+        vb: root.vb;
+        color: root.tint;
+        x: 0;
+        y: (parent.height - self.height) / 2;
+    }
+}
+
+component NavItem inherits Rectangle {
+    in property <bool> active: false;
+    in property <string> label: "";
+    in property <string> icon: "";
+    callback clicked();
+
+    height: 38px;
+    border-radius: 9px;
+    background: touch.has-hover && !active ? Palette.gray-soft : (active ? Palette.sky-soft : transparent);
+
+    HorizontalLayout {
+        alignment: center;
+        spacing: 5px;
+        RowIco {
+            cmds: root.icon;
+            size: 17px;
+            tint: root.active ? Palette.sky : Palette.gray;
+        }
+        Text {
+            text: root.label;
+            color: root.active ? Palette.ink : Palette.ink2;
+            font-size: 11px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component WinBtn inherits Rectangle {
+    in property <string> icon: "";
+    in property <bool> on: false;
+    in property <color> icon-color: Palette.ink3;
+    callback clicked();
+
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: touch.has-hover ? Palette.gray-soft : transparent;
+
+    Ico {
+        cmds: root.icon;
+        size: 16px;
+        color: root.on ? Palette.leaf : root.icon-color;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Switch inherits Rectangle {
+    in-out property <bool> checked: false;
+    callback toggled(bool);
+
+    width: 38px;
+    height: 21px;
+    border-radius: 11px;
+    border-width: 1px;
+    border-color: root.checked ? Palette.leaf : Palette.line2;
+    background: root.checked ? Palette.leaf-soft : Palette.gray-soft;
+
+    Rectangle {
+        width: 15px;
+        height: 15px;
+        y: 2px;
+        x: root.checked ? 19px : 2px;
+        border-radius: 8px;
+        background: root.checked ? Palette.leaf : Palette.card;
+        animate x { duration: 180ms; easing: ease-in-out; }
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.toggled(!root.checked);
+        }
+    }
+}
+
+component CheckRow inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <string> label: "";
+    callback toggled(bool);
+
+    height: 28px;
+    background: transparent;
+
+    HorizontalLayout {
+        spacing: 9px;
+        Rectangle {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            border-width: 1.5px;
+            border-color: root.checked ? Palette.leaf : Palette.line2;
+            background: root.checked ? Palette.leaf : Palette.field;
+
+            Ico {
+                cmds: "M5 13l4.5 4.5L19 7";
+                size: 14px;
+                color: Palette.cream;
+                visible: root.checked;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+        Text {
+            text: root.label;
+            color: Palette.ink;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.toggled(!root.checked);
+        }
+    }
+}
+
+component InputField inherits Rectangle {
+    in-out property <string> text: "";
+    in property <string> placeholder: "";
+    in property <bool> password: false;
+    in-out property <bool> reveal: false;
+    in property <bool> numeric: false;
+    in property <bool> mono: false;
+    callback edited();
+
+    height: 36px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: input.has-focus ? Palette.sky : Palette.line;
+    background: Palette.field;
+
+    input := TextInput {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height;
+        text <=> root.text;
+        input-type: root.password && !root.reveal ? InputType.password : (root.numeric ? InputType.number : InputType.text);
+        single-line: true;
+        font-size: 14px;
+        font-family: root.mono ? "Cascadia Mono" : "Segoe UI Variable Text";
+        color: Palette.ink;
+        vertical-alignment: center;
+        edited => { root.edited(); }
+    }
+
+    Text {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height;
+        text: root.placeholder;
+        color: Palette.ink3;
+        font-size: 14px;
+        vertical-alignment: center;
+        visible: root.text == "" && !input.has-focus;
+    }
+}
+
+component SelectField inherits Rectangle {
+    in property <string> value: "";
+    callback clicked();
+
+    height: 36px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: touch.has-hover ? Palette.line2 : Palette.line;
+    background: Palette.field;
+
+    Text {
+        x: 10px;
+        width: parent.width - 34px;
+        height: parent.height;
+        text: root.value;
+        color: Palette.ink;
+        font-size: 14px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Ico {
+        cmds: "M6 9.5l6 6 6-6";
+        size: 16px;
+        color: Palette.ink3;
+        x: parent.width - 24px;
+        y: (parent.height - self.height) / 2;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component IconBtn inherits Rectangle {
+    in property <string> icon: "";
+    in property <image> img;
+    in property <float> vb: 24;
+    in property <length> size: 17px;
+    in property <bool> enabled: true;
+    in property <color> tint: Palette.ink3;
+    in property <bool> active: false;
+    callback clicked();
+
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.active ? Palette.sky : Palette.line;
+    background: root.active ? Palette.sky-soft : Palette.field;
+    opacity: root.enabled ? 1 : 0.4;
+
+    if root.img.width <= 0 : Ico {
+        cmds: root.icon;
+        size: root.size;
+        vb: root.vb;
+        color: root.tint;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    if root.img.width > 0 : Image {
+        width: root.size;
+        height: root.size;
+        source: root.img;
+        image-fit: contain;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component HSlider inherits Rectangle {
+    in property <float> value: 0;
+    callback drag(length, length);
+
+    height: 22px;
+
+    Rectangle {
+        x: 8px;
+        y: 9px;
+        width: parent.width - 16px;
+        height: 4px;
+        border-radius: 2px;
+        background: Palette.field;
+    }
+    Rectangle {
+        x: 8px;
+        y: 9px;
+        width: (parent.width - 16px) * root.value;
+        height: 4px;
+        border-radius: 2px;
+        background: Palette.sky;
+    }
+    Rectangle {
+        x: (parent.width - 16px) * root.value;
+        y: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: Palette.card;
+        border-width: 1px;
+        border-color: Palette.blue;
+    }
+
+    TouchArea {
+        mouse-cursor: ew-resize;
+        moved => { if (self.pressed) { root.drag(self.mouse-x, self.width); } }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) { root.drag(self.mouse-x, self.width); }
+        }
+    }
+}
+
+component EqBand inherits Rectangle {
+    in property <float> value: 0;
+    in property <string> value-text: "";
+    in property <string> freq: "";
+    callback drag(length);
+
+    height: 128px;
+
+    VerticalLayout {
+        spacing: 5px;
+        Text {
+            text: root.value-text;
+            font-family: "Cascadia Mono";
+            font-size: 11px;
+            color: Palette.ink3;
+            horizontal-alignment: center;
+        }
+        Rectangle {
+            height: 92px;
+            Rectangle {
+                x: (parent.width - 4px) / 2;
+                width: 4px;
+                height: 100%;
+                border-radius: 2px;
+                background: Palette.field;
+            }
+            Rectangle {
+                x: (parent.width - 4px) / 2;
+                width: 4px;
+                y: root.value >= 0 ? parent.height / 2 - (root.value / 12) * (parent.height / 2) : parent.height / 2;
+                height: root.value >= 0 ? (root.value / 12) * (parent.height / 2) : (-root.value / 12) * (parent.height / 2);
+                border-radius: 2px;
+                background: Palette.leaf;
+            }
+            Rectangle {
+                x: ((parent.width - 18px) / 2);
+                y: (1 - (root.value + 12) / 24) * parent.height - 4px;
+                width: 18px;
+                height: 8px;
+                border-radius: 4px;
+                background: Palette.card;
+                border-width: 1px;
+                border-color: Palette.blue;
+            }
+            TouchArea {
+                mouse-cursor: ns-resize;
+                moved => { if (self.pressed) { root.drag(self.mouse-y); } }
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) { root.drag(self.mouse-y); }
+                }
+            }
+        }
+        Text {
+            text: root.freq;
+            font-family: "Cascadia Mono";
+            font-size: 10px;
+            color: Palette.ink3;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+component Tile inherits Rectangle {
+    in property <string> label: "";
+    in property <string> value: "";
+
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Palette.line;
+    background: Palette.card;
+
+    VerticalLayout {
+        padding-top: 8px; padding-bottom: 8px; padding-left: 9px; padding-right: 9px;
+        spacing: 1px;
+        Text {
+            text: root.label;
+            font-size: 10px;
+            font-weight: 600;
+            color: Palette.ink3;
+            letter-spacing: 1px;
+            overflow: elide;
+        }
+        Text {
+            text: root.value;
+            font-size: 17px;
+            font-weight: 600;
+            color: Palette.ink;
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "MicStream";
+    icon: @image-url("icon.png");
+    no-frame: true;
+    resize-border-width: 0px;
+    always-on-top: root.pinned;
+    background: transparent;
+    preferred-width: 500px;
+    preferred-height: 440px;
+    default-font-family: "Segoe UI Variable Text";
+    default-font-size: 14px;
+
+    in property <int> tab: 0;
+    in property <int> audio-state: 0;
+    in property <string> state-text: "Apagado";
+    in property <string> format-text: "—";
+    in property <string> output-text: "";
+    in property <string> latency-text: "—";
+    in property <string> power-label: "Encender";
+    in property <bool> power-on: false;
+    in property <bool> power-enabled: true;
+
+    in property <[float]> levels;
+    in property <[float]> peaks;
+
+    in property <bool> session-valid: true;
+    in property <string> session-problem: "";
+    in property <bool> entrada-open: false;
+    in property <[string]> profiles;
+    in property <int> profile-index: 0;
+    in property <string> profile-name: "—";
+    in property <string> ip-text: "";
+    in-out property <string> port-text: "";
+    in-out property <string> password-text: "";
+    in-out property <bool> show-password: false;
+    in property <[string]> devices;
+    in property <int> device-index: 0;
+    in property <string> device-name: "—";
+
+    in property <bool> eq-enabled: true;
+    in property <[string]> eq-profiles;
+    in property <int> eq-profile-index: 0;
+    in property <string> eq-profile-name: "Personalizado";
+    in property <bool> eq-delete-enabled: false;
+    in property <[float]> eq-gains;
+    in property <[string]> eq-labels;
+    in property <[string]> eq-freqs;
+    in property <float> preamp: 0;
+    in property <string> preamp-label: "0.0";
+    in property <string> eq-curve: "";
+    in property <string> eq-area: "";
+    in property <bool> testing: false;
+
+    in property <float> ov-opacity: 0.72;
+    in property <length> ov-width: 220px;
+    in property <length> ov-height: 64px;
+    in property <bool> ov-vertical: false;
+    in property <string> ov-opacity-text: "72 %";
+    in property <string> ov-width-text: "220 px";
+    in property <string> ov-height-text: "64 px";
+    in property <string> ov-size-text: "220 × 64";
+    in property <bool> ov-enabled: true;
+    in property <bool> ov-edit: false;
+    in property <float> ov-width-slider: 0.5;
+    in property <float> ov-height-slider: 0.0;
+
+    in-out property <bool> pinned: true;
+    in property <bool> start-minimized: false;
+    in property <bool> close-to-tray: true;
+    in property <bool> advanced: false;
+    in property <bool> raw: false;
+    in property <string> diag-report: "";
+
+    in property <[StatTile]> tiles: [{ label: "", value: "" }, { label: "", value: "" }, { label: "", value: "" }, { label: "", value: "" }, { label: "", value: "" }, { label: "", value: "" }];
+    in property <[StatPair]> stat-pairs;
+
+    in property <string> toast-text: "";
+    in property <bool> toast-visible: false;
+
+    in property <bool> chooser-open: false;
+    in property <string> chooser-title: "";
+    in property <[string]> chooser-items;
+    in property <int> chooser-selected: 0;
+    in property <bool> profile-save-open: false;
+    in-out property <string> profile-save-name: "";
+    in property <bool> eq-save-open: false;
+    in-out property <string> eq-save-name: "";
+
+    callback nav(int);
+    callback power();
+    callback toggle-entrada();
+    callback copy-ip();
+    callback toggle-password();
+    callback profile-save();
+    callback profile-delete();
+    callback show-chooser(int);
+    callback chooser-picked(int);
+    callback chooser-close();
+    callback profile-save-confirm(string);
+    callback profile-save-cancel();
+    callback device-refresh();
+    callback session-edited();
+    callback drag-window-start();
+    callback drag-window-move();
+    callback drag-window-end();
+    callback eq-toggle(bool);
+    callback eq-band-drag(int, length);
+    callback preamp-drag(length, length);
+    callback eq-test();
+    callback eq-flat();
+    callback eq-save();
+    callback eq-delete();
+    callback eq-save-confirm(string);
+    callback eq-save-cancel();
+    callback ov-opacity-drag(length, length);
+    callback ov-width-drag(length, length);
+    callback ov-height-drag(length, length);
+    callback ov-orient(bool);
+    callback ov-toggle(bool);
+    callback ov-edit-toggle(bool);
+    callback set-always-on-top(bool);
+    callback set-start-minimized(bool);
+    callback set-close-to-tray(bool);
+    callback set-advanced(bool);
+    callback set-raw(bool);
+    callback run-diag();
+    callback minimize();
+    callback close();
+    callback toggle-pin();
+    callback process-events();
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: Palette.gray;
+        background: Palette.cream;
+        clip: true;
+
+        // ───────── barra de título ─────────
+        Rectangle {
+            y: 0;
+            width: 100%;
+            height: 46px;
+            background: Palette.cream;
+
+            TouchArea {
+                x: 0;
+                y: 0;
+                width: parent.width - 100px;
+                height: 100%;
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                        root.drag-window-start();
+                    } else if (e.kind == PointerEventKind.up) {
+                        root.drag-window-end();
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        root.drag-window-move();
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                x: 14px;
+                y: 0;
+                height: 46px;
+                spacing: 8px;
+                alignment: start;
+                Rectangle {
+                    width: 28px;
+                    vertical-stretch: 1;
+                    background: transparent;
+                    Image {
+                        width: 28px;
+                        height: 28px;
+                        y: (parent.height - self.height) / 2;
+                        source: @image-url("logo.png");
+                        image-fit: contain;
+                    }
+                }
+                Text {
+                    text: "MicStream";
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: Palette.ink;
+                    vertical-alignment: center;
+                }
+            }
+
+            HorizontalLayout {
+                x: parent.width - 96px;
+                y: 0;
+                height: 46px;
+                spacing: 2px;
+                WinBtn {
+                    icon: "M9 3.5h6l-1.2 6 3.2 3.2H7l3.2-3.2L9 3.5z M12 12.7V21";
+                    on: root.pinned;
+                    clicked => { root.toggle-pin(); }
+                }
+                WinBtn {
+                    icon: "M6 12h12";
+                    clicked => { root.minimize(); }
+                }
+                WinBtn {
+                    icon: "M6.5 6.5l11 11 M17.5 6.5l-11 11";
+                    icon-color: Palette.ink2;
+                    clicked => { root.close(); }
+                }
+            }
+        }
+
+        // ───────── navegación ─────────
+        Rectangle {
+            y: 46px;
+            width: 100%;
+            height: 47px;
+            background: Palette.cream;
+
+            HorizontalLayout {
+                padding-top: 4px; padding-bottom: 4px; padding-left: 6px; padding-right: 6px;
+                spacing: 2px;
+                NavItem {
+                    horizontal-stretch: 1;
+                    label: "Panel";
+                    icon: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z";
+                    active: root.tab == 0;
+                    clicked => { root.nav(0); }
+                }
+                NavItem {
+                    horizontal-stretch: 1;
+                    label: "Ecualizador";
+                    icon: "M4 8h9 M17 8h3 M4 16h3 M11 16h9 M15 6a2 2 0 1 0 0.01 0 M9 14a2 2 0 1 0 0.01 0";
+                    active: root.tab == 1;
+                    clicked => { root.nav(1); }
+                }
+                NavItem {
+                    horizontal-stretch: 1;
+                    label: "Overlay";
+                    icon: "M12 3.5l8.5 4.5L12 12.5 3.5 8 12 3.5z M3.5 12L12 16.5 20.5 12 M3.5 16L12 20.5 20.5 16";
+                    active: root.tab == 2;
+                    clicked => { root.nav(2); }
+                }
+                NavItem {
+                    horizontal-stretch: 1;
+                    label: "Ajustes";
+                    icon: "M12 8.8a3.2 3.2 0 1 0 0.01 0 M12 2.8v2.4 M12 18.8v2.4 M2.8 12h2.4 M18.8 12h2.4 M5.5 5.5l1.7 1.7 M16.8 16.8l1.7 1.7 M5.5 18.5l1.7-1.7 M16.8 7.2l1.7-1.7";
+                    active: root.tab == 3;
+                    clicked => { root.nav(3); }
+                }
+                NavItem {
+                    horizontal-stretch: 1;
+                    label: "Rendimiento";
+                    icon: "M3 12h4l2.5-6 4.5 12 2.5-6h4.5";
+                    active: root.tab == 4;
+                    clicked => { root.nav(4); }
+                }
+            }
+
+            Rectangle {
+                y: 46px;
+                width: 100%;
+                height: 1px;
+                background: Palette.line;
+            }
+        }
+
+        // ───────── contenido ─────────
+        Rectangle {
+            y: 93px;
+            width: 100%;
+            height: parent.height - 93px;
+            background: Palette.cream;
+
+            // ───── Panel ─────
+            Rectangle {
+                visible: root.tab == 0;
+                width: 100%;
+                height: 100%;
+                background: Palette.card;
+
+                VerticalLayout {
+                    padding: 18px;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        spacing: 9px;
+                        Rectangle {
+                            width: 9px;
+                            vertical-stretch: 1;
+                            background: transparent;
+                            Rectangle {
+                                width: 9px;
+                                height: 9px;
+                                border-radius: 5px;
+                                y: (parent.height - self.height) / 2;
+                                background: root.audio-state == 2 ? Palette.leaf : (root.audio-state == 1 ? Palette.sky : Palette.gray);
+                            }
+                        }
+                        Text {
+                            text: root.state-text;
+                            font-size: 24px;
+                            font-weight: 700;
+                            color: root.audio-state == 0 ? Palette.ink2 : Palette.ink;
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Rectangle {
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: Palette.line;
+                            background: Palette.gray-soft;
+                            height: 22px;
+                            HorizontalLayout {
+                                padding-left: 7px;
+                                padding-right: 7px;
+                                Text {
+                                    text: root.format-text;
+                                    font-family: "Cascadia Mono";
+                                    font-size: 11px;
+                                    color: Palette.ink2;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 6px;
+                        RowIco {
+                            cmds: "M4 9.5h3.5L13 5.5v13L7.5 14.5H4z M16 9.5a4 4 0 0 1 0 5 M18.5 7a7.5 7.5 0 0 1 0 10";
+                            size: 16px;
+                            tint: root.audio-state == 0 ? Palette.gray : Palette.blue;
+                        }
+                        Text {
+                            text: root.output-text;
+                            font-size: 13px;
+                            color: root.audio-state == 0 ? Palette.ink3 : Palette.ink2;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 1;
+                        min-height: 96px;
+                        border-radius: 10px;
+                        border-width: 1px;
+                        border-color: Palette.line;
+                        background: Palette.field;
+
+                        HorizontalLayout {
+                            padding-top: 10px; padding-bottom: 10px; padding-left: 12px; padding-right: 12px;
+                            spacing: 5px;
+                            for value[i] in root.levels : Rectangle {
+                                horizontal-stretch: 1;
+                                border-radius: 4px;
+                                border-width: 1px;
+                                border-color: Palette.line;
+                                background: Palette.field;
+
+                                Rectangle {
+                                    x: 4px;
+                                    width: parent.width - 8px;
+                                    height: (parent.height - 8px) * value;
+                                    y: parent.height - 4px - self.height;
+                                    border-radius: 3px;
+                                    background: Palette.leaf;
+                                }
+                                Rectangle {
+                                    x: 4px;
+                                    width: parent.width - 8px;
+                                    height: 2px;
+                                    y: parent.height - 4px - ((parent.height - 8px) * root.peaks[i]);
+                                    border-radius: 1px;
+                                    background: Palette.blue;
+                                    visible: root.peaks[i] > 0.02;
+                                }
+                            }
+                        }
+                    }
+
+                    if root.entrada-open : VerticalLayout {
+                        spacing: 12px;
+
+                        Rectangle { height: 1px; background: Palette.line; }
+
+                        HorizontalLayout {
+                            Text {
+                                text: "CONEXIÓN";
+                                font-size: 11.5px;
+                                font-weight: 700;
+                                letter-spacing: 1px;
+                                color: Palette.ink3;
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Text {
+                                text: root.session-valid ? "Perfil guardado" : "Revisa la conexión";
+                                font-size: 12px;
+                                color: Palette.ink3;
+                            }
+                        }
+
+                        if !root.session-valid : Rectangle {
+                            border-radius: 9px;
+                            border-width: 1px;
+                            border-color: Palette.sky;
+                            background: Palette.sky-soft;
+                            height: 34px;
+                            HorizontalLayout {
+                                padding-top: 8px; padding-bottom: 8px; padding-left: 9px; padding-right: 9px;
+                                spacing: 7px;
+                                Ico {
+                                    cmds: "M12 4l8.5 15h-17z M12 9.5v4.5 M12 16.7v0.1";
+                                    size: 16px;
+                                    color: Palette.blue;
+                                }
+                                Text {
+                                    text: root.session-problem;
+                                    font-size: 12px;
+                                    color: Palette.ink2;
+                                    vertical-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            Text { text: "Perfil"; font-size: 12px; font-weight: 600; color: Palette.ink3; }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                SelectField {
+                                    width: 384px;
+                                    horizontal-stretch: 0;
+                                    value: root.profile-name;
+                                    clicked => { root.show-chooser(0); }
+                                }
+                                IconBtn {
+                                    icon: "M5 4.5h11.5L20 8v11.5H5z M8.5 4.5v5h7v-5 M8 19.5v-5h8v5";
+                                    clicked => { root.profile-save(); }
+                                }
+                                IconBtn {
+                                    icon: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5";
+                                    enabled: root.profiles.length > 0;
+                                    clicked => { root.profile-delete(); }
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 12px;
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 6px;
+                                Text { text: "IP local"; font-size: 12px; font-weight: 600; color: Palette.ink3; }
+                                Rectangle {
+                                    height: 36px;
+                                    border-radius: 9px;
+                                    border-width: 1px;
+                                    border-color: Palette.line;
+                                    background: Palette.field;
+                                    Text {
+                                        x: 10px;
+                                        width: parent.width - 44px;
+                                        height: parent.height;
+                                        text: root.ip-text;
+                                        font-family: "Cascadia Mono";
+                                        font-size: 14px;
+                                        color: Palette.blue;
+                                        vertical-alignment: center;
+                                    }
+                                    IconBtn {
+                                        width: 26px;
+                                        height: 26px;
+                                        x: parent.width - 30px;
+                                        y: 4px;
+                                        icon: "M9 9h10v10H9z M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3";
+                                        size: 15px;
+                                        active: false;
+                                        clicked => { root.copy-ip(); }
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 6px;
+                                Text { text: "Puerto"; font-size: 12px; font-weight: 600; color: Palette.ink3; }
+                                InputField {
+                                    text <=> root.port-text;
+                                    numeric: true;
+                                    mono: true;
+                                    edited => { root.session-edited(); }
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            Text { text: "Contraseña"; font-size: 12px; font-weight: 600; color: Palette.ink3; }
+                            Rectangle {
+                                height: 36px;
+                                border-radius: 9px;
+                                border-width: 1px;
+                                border-color: pass-input.has-focus ? Palette.sky : Palette.line;
+                                background: Palette.field;
+                                pass-input := TextInput {
+                                    x: 10px;
+                                    width: parent.width - 46px;
+                                    height: parent.height;
+                                    text <=> root.password-text;
+                                    input-type: root.show-password ? InputType.text : InputType.password;
+                                    single-line: true;
+                                    font-size: 14px;
+                                    font-family: "Cascadia Mono";
+                                    color: Palette.ink;
+                                    vertical-alignment: center;
+                                    edited => { root.session-edited(); }
+                                }
+                                IconBtn {
+                                    width: 26px;
+                                    height: 26px;
+                                    x: parent.width - 30px;
+                                    y: 4px;
+                                    icon: "M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z M12 9.2a2.8 2.8 0 1 0 0.01 0";
+                                    size: 16px;
+                                    tint: root.show-password ? Palette.leaf : Palette.ink3;
+                                    clicked => { root.toggle-password(); }
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            Text { text: "Salida"; font-size: 12px; font-weight: 600; color: Palette.ink3; }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                SelectField {
+                                    width: 424px;
+                                    horizontal-stretch: 0;
+                                    value: root.device-name;
+                                    clicked => { root.show-chooser(1); }
+                                }
+                                IconBtn {
+                                    icon: "M20 12a8 8 0 1 1-2.4-5.7 M20 4.5V10h-5.5";
+                                    clicked => { root.device-refresh(); }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        VerticalLayout {
+                            spacing: 1px;
+                            Text { text: "LATENCIA"; font-size: 10px; font-weight: 600; letter-spacing: 1px; color: Palette.ink3; }
+                            Text { text: root.latency-text; font-family: "Cascadia Mono"; font-size: 14.5px; font-weight: 600; color: root.audio-state == 0 ? Palette.ink3 : Palette.ink; }
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        IconBtn {
+                            width: 38px;
+                            height: 38px;
+                            img: @image-url("connect.png");
+                            size: 24px;
+                            active: root.entrada-open;
+                            clicked => { root.toggle-entrada(); }
+                        }
+                        Rectangle {
+                            height: 38px;
+                            border-radius: 10px;
+                            border-width: 1px;
+                            border-color: root.power-on ? Palette.line2 : transparent;
+                            background: root.power-on ? Palette.card : Palette.leaf;
+                            opacity: root.power-enabled ? 1 : 0.5;
+                            HorizontalLayout {
+                                padding-left: 15px; padding-right: 15px;
+                                spacing: 7px;
+                                RowIco {
+                                    cmds: "M12 3.5v8 M7 6a7 7 0 1 0 10 0";
+                                    size: 17px;
+                                    tint: root.power-on ? Palette.ink2 : Palette.cream;
+                                }
+                                Text {
+                                    text: root.power-label;
+                                    font-size: 14px;
+                                    font-weight: 650;
+                                    color: root.power-on ? Palette.ink2 : Palette.cream;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            TouchArea {
+                                enabled: root.power-enabled;
+                                mouse-cursor: pointer;
+                                clicked => { root.power(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ───── Ecualizador ─────
+            Rectangle {
+                visible: root.tab == 1;
+                width: 100%;
+                height: 100%;
+                background: Palette.cream;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        VerticalLayout {
+                            spacing: 1px;
+                            Text { text: "Ecualizador"; font-size: 18px; font-weight: 700; color: Palette.ink; }
+                            Text { text: "10 bandas · Q 1.41"; font-size: 12px; color: Palette.ink3; }
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text { text: "Activo"; font-size: 12.5px; color: Palette.ink3; vertical-alignment: center; }
+                        Rectangle { width: 10px; }
+                        Switch {
+                            checked: root.eq-enabled;
+                            toggled(v) => { root.eq-toggle(v); }
+                        }
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 1;
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: Palette.line;
+                        background: Palette.card;
+
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 8px;
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                SelectField {
+                                    horizontal-stretch: 1;
+                                    value: root.eq-profile-name;
+                                    clicked => { root.show-chooser(2); }
+                                }
+                                IconBtn {
+                                    icon: "M5 4.5h11.5L20 8v11.5H5z M8.5 4.5v5h7v-5 M8 19.5v-5h8v5";
+                                    clicked => { root.eq-save(); }
+                                }
+                                IconBtn {
+                                    icon: "M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10.5 11v5.5 M13.5 11v5.5";
+                                    enabled: root.eq-delete-enabled;
+                                    clicked => { root.eq-delete(); }
+                                }
+                                Text {
+                                    text: "Preamp " + root.preamp-label + " dB";
+                                    font-size: 12px;
+                                    color: Palette.ink3;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            Rectangle {
+                                height: 132px;
+                                background: Palette.card;
+
+                                Rectangle { y: 11px; width: 100%; height: 1px; background: Palette.line; }
+                                Rectangle { y: 33.5px; width: 100%; height: 1px; background: Palette.line; }
+                                Rectangle { y: 66px; width: 100%; height: 1px; background: Palette.line2; }
+                                Rectangle { y: 98.5px; width: 100%; height: 1px; background: Palette.line; }
+                                Rectangle { y: 121px; width: 100%; height: 1px; background: Palette.line; }
+
+                                Path {
+                                    width: 100%;
+                                    height: 132px;
+                                    viewbox-width: 400;
+                                    viewbox-height: 132;
+                                    fit: fill;
+                                    commands: root.eq-area;
+                                    fill: #5473261F;
+                                    stroke-width: 0px;
+                                }
+                                Path {
+                                    width: 100%;
+                                    height: 132px;
+                                    viewbox-width: 400;
+                                    viewbox-height: 132;
+                                    fit: fill;
+                                    commands: root.eq-curve;
+                                    stroke: Palette.leaf;
+                                    stroke-width: 2px;
+                                    fill: transparent;
+                                }
+
+                                Text { x: 5px; y: 2px; text: "+12"; font-size: 10px; color: Palette.ink3; }
+                                Text { x: 5px; y: 56px; text: "0"; font-size: 10px; color: Palette.ink3; }
+                                Text { x: 5px; y: 112px; text: "−12"; font-size: 10px; color: Palette.ink3; }
+                                Text { x: 0; y: 118px; width: 100%; text: "20        100        1k        10k        20k"; font-family: "Cascadia Mono"; font-size: 10px; color: Palette.ink3; horizontal-alignment: center; }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 2px;
+                                for g[i] in root.eq-gains : EqBand {
+                                    horizontal-stretch: 1;
+                                    value: g;
+                                    value-text: root.eq-labels[i];
+                                    freq: root.eq-freqs[i];
+                                    drag(y) => { root.eq-band-drag(i, y); }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "Preamp"; width: 54px; font-size: 12.5px; color: Palette.ink3; vertical-alignment: center; }
+                                HSlider {
+                                    horizontal-stretch: 1;
+                                    value: root.preamp;
+                                    drag(x, w) => { root.preamp-drag(x, w); }
+                                }
+                                Text { text: root.preamp-label + " dB"; width: 62px; font-family: "Cascadia Mono"; font-size: 12.5px; color: Palette.ink2; horizontal-alignment: right; }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Rectangle {
+                                    height: 30px;
+                                    border-radius: 8px;
+                                    background: Palette.leaf;
+                                    HorizontalLayout {
+                                        padding-left: 12px; padding-right: 12px;
+                                        spacing: 7px;
+                                        RowFillIco {
+                                            cmds: root.testing ? "M7 7h10v10H7z" : "M9 6.5v11l9-5.5z";
+                                            size: 15px;
+                                            tint: Palette.cream;
+                                        }
+                                        Text {
+                                            text: root.testing ? "Detener" : "Probar";
+                                            font-size: 12.5px;
+                                            font-weight: 600;
+                                            color: Palette.cream;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    TouchArea { clicked => { root.eq-test(); } mouse-cursor: pointer; }
+                                }
+                                Rectangle {
+                                    height: 30px;
+                                    border-radius: 8px;
+                                    border-width: 1px;
+                                    border-color: Palette.line;
+                                    background: Palette.field;
+                                    HorizontalLayout { padding-left: 12px; padding-right: 12px; Text { text: "Restablecer"; font-size: 12.5px; font-weight: 600; color: Palette.ink2; vertical-alignment: center; } }
+                                    TouchArea { clicked => { root.eq-flat(); } mouse-cursor: pointer; }
+                                }
+                            }
+
+                            Text {
+                                text: "La prueba se reproduce en la salida predeterminada del sistema. Otros programas pueden aplicar su propio procesamiento al audio, así que lo que escuches puede no coincidir exactamente con lo que reciban los demás.";
+                                font-size: 11.5px;
+                                color: Palette.ink3;
+                                wrap: word-wrap;
+                            }
+
+                            if root.raw : Rectangle {
+                                border-radius: 9px;
+                                border-width: 1px;
+                                border-color: Palette.sky;
+                                background: Palette.sky-soft;
+                                VerticalLayout {
+                                    padding-top: 8px; padding-bottom: 8px; padding-left: 9px; padding-right: 9px;
+                                    Text {
+                                        text: "El modo altavoces está activo: el ecualizador no se está aplicando.";
+                                        font-size: 12px;
+                                        color: Palette.ink2;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ───── Overlay ─────
+            Rectangle {
+                visible: root.tab == 2;
+                width: 100%;
+                height: 100%;
+                background: Palette.cream;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        VerticalLayout {
+                            spacing: 1px;
+                            Text { text: "Overlay"; font-size: 18px; font-weight: 700; color: Palette.ink; }
+                            Text { text: "Tamaño y transparencia"; font-size: 12px; color: Palette.ink3; }
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        Rectangle {
+                            height: 22px;
+                            min-width: 86px;
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: Palette.line;
+                            background: Palette.gray-soft;
+                            HorizontalLayout {
+                                padding-left: 7px;
+                                padding-right: 7px;
+                                Text {
+                                    text: root.ov-size-text;
+                                    font-family: "Cascadia Mono";
+                                    font-size: 11px;
+                                    color: Palette.ink2;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 196px;
+                        border-radius: 14px;
+                        background: Palette.blue;
+                        clip: true;
+
+                        Rectangle {
+                            visible: root.ov-enabled;
+                            x: (parent.width - self.width) / 2;
+                            y: root.ov-vertical ? 12px : (parent.height - self.height) / 2;
+                            width: root.ov-width;
+                            height: root.ov-height;
+                            opacity: root.ov-opacity;
+                            border-radius: 10px;
+                            border-width: 1px;
+                            border-color: #B9C5D3;
+                            background: Palette.card;
+                            clip: true;
+
+                            VerticalLayout {
+                                padding: 6px;
+                                spacing: 2px;
+
+                                HorizontalLayout {
+                                    height: 16px;
+                                    spacing: 5px;
+                                    Rectangle {
+                                        width: 5px;
+                                        vertical-stretch: 1;
+                                        background: transparent;
+                                        Rectangle {
+                                            width: 5px;
+                                            height: 5px;
+                                            border-radius: 3px;
+                                            y: (parent.height - self.height) / 2;
+                                            background: root.audio-state == 2 ? Palette.leaf : (root.audio-state == 1 ? Palette.sky : Palette.gray);
+                                        }
+                                    }
+                                    RowIco {
+                                        cmds: "M9 3h6a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z M5 11a7 7 0 0 0 14 0 M12 18v3";
+                                        size: 12px;
+                                        tint: Palette.ink2;
+                                    }
+                                    Rectangle { horizontal-stretch: 1; }
+                                }
+
+                                Rectangle {
+                                    vertical-stretch: 1;
+
+                                    if !root.ov-vertical : HorizontalLayout {
+                                        spacing: 1px;
+                                        for value[i] in root.levels : Rectangle {
+                                            horizontal-stretch: 1;
+                                            Rectangle {
+                                                x: parent.width * 0.18;
+                                                width: parent.width * 0.64;
+                                                height: parent.height * value;
+                                                y: parent.height - self.height;
+                                                border-radius: 1px;
+                                                background: Palette.leaf;
+                                            }
+                                        }
+                                    }
+
+                                    if root.ov-vertical : VerticalLayout {
+                                        spacing: 1px;
+                                        for value[i] in root.levels : Rectangle {
+                                            vertical-stretch: 1;
+                                            Rectangle {
+                                                width: parent.width * value;
+                                                height: parent.height * 0.64;
+                                                y: (parent.height - self.height) / 2;
+                                                border-radius: 1px;
+                                                background: Palette.leaf;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: Palette.line;
+                        background: Palette.card;
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 8px;
+                            HorizontalLayout {
+                                height: 34px;
+                                spacing: 10px;
+                                Text { text: "Mostrar overlay"; font-size: 13px; color: Palette.ink; vertical-alignment: center; }
+                                Rectangle { horizontal-stretch: 1; }
+                                Switch {
+                                    checked: root.ov-enabled;
+                                    toggled(v) => { root.ov-toggle(v); }
+                                }
+                            }
+                            HorizontalLayout {
+                                height: 34px;
+                                spacing: 10px;
+                                Text { text: "Editar posición"; font-size: 13px; color: Palette.ink; vertical-alignment: center; }
+                                Rectangle { horizontal-stretch: 1; }
+                                Switch {
+                                    checked: root.ov-edit;
+                                    toggled(v) => { root.ov-edit-toggle(v); }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "Opacidad"; width: 76px; font-size: 13px; color: Palette.ink3; vertical-alignment: center; }
+                                HSlider {
+                                    horizontal-stretch: 1;
+                                    value: (root.ov-opacity - 0.2) / 0.8;
+                                    drag(x, w) => { root.ov-opacity-drag(x, w); }
+                                }
+                                Text { text: root.ov-opacity-text; width: 54px; font-family: "Cascadia Mono"; font-size: 12.5px; color: Palette.ink2; horizontal-alignment: right; }
+                            }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "Ancho"; width: 76px; font-size: 13px; color: Palette.ink3; vertical-alignment: center; }
+                                HSlider {
+                                    horizontal-stretch: 1;
+                                    value: root.ov-width-slider;
+                                    drag(x, w) => { root.ov-width-drag(x, w); }
+                                }
+                                Text { text: root.ov-width-text; width: 54px; font-family: "Cascadia Mono"; font-size: 12.5px; color: Palette.ink2; horizontal-alignment: right; }
+                            }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "Alto"; width: 76px; font-size: 13px; color: Palette.ink3; vertical-alignment: center; }
+                                HSlider {
+                                    horizontal-stretch: 1;
+                                    value: root.ov-height-slider;
+                                    drag(x, w) => { root.ov-height-drag(x, w); }
+                                }
+                                Text { text: root.ov-height-text; width: 54px; font-family: "Cascadia Mono"; font-size: 12.5px; color: Palette.ink2; horizontal-alignment: right; }
+                            }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Text { text: "Orientación"; width: 76px; font-size: 13px; color: Palette.ink3; vertical-alignment: center; }
+                                Rectangle {
+                                    height: 32px;
+                                    border-radius: 9px;
+                                    background: Palette.field;
+                                    HorizontalLayout {
+                                        padding: 3px;
+                                        spacing: 2px;
+                                        Rectangle {
+                                            height: 26px;
+                                            border-radius: 7px;
+                                            border-width: 1px;
+                                            border-color: root.ov-vertical ? transparent : Palette.line;
+                                            background: root.ov-vertical ? transparent : Palette.card;
+                                            HorizontalLayout {
+                                                padding-left: 10px;
+                                                padding-right: 10px;
+                                                Text { text: "Horizontal"; font-size: 12.5px; font-weight: 600; color: root.ov-vertical ? Palette.ink3 : Palette.ink; vertical-alignment: center; }
+                                            }
+                                            TouchArea { clicked => { root.ov-orient(false); } mouse-cursor: pointer; }
+                                        }
+                                        Rectangle {
+                                            height: 26px;
+                                            border-radius: 7px;
+                                            border-width: 1px;
+                                            border-color: root.ov-vertical ? Palette.line : transparent;
+                                            background: root.ov-vertical ? Palette.card : transparent;
+                                            HorizontalLayout {
+                                                padding-left: 10px;
+                                                padding-right: 10px;
+                                                Text { text: "Vertical"; font-size: 12.5px; font-weight: 600; color: root.ov-vertical ? Palette.ink : Palette.ink3; vertical-alignment: center; }
+                                            }
+                                            TouchArea { clicked => { root.ov-orient(true); } mouse-cursor: pointer; }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ───── Ajustes ─────
+            Rectangle {
+                visible: root.tab == 3;
+                width: 100%;
+                height: 100%;
+                background: Palette.cream;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 10px;
+
+                    Text { text: "Ajustes"; font-size: 18px; font-weight: 700; color: Palette.ink; }
+
+                    Rectangle {
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: Palette.line;
+                        background: Palette.card;
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 0;
+                            HorizontalLayout {
+                                height: 44px;
+                                padding-top: 8px;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Siempre arriba"; font-size: 13.5px; font-weight: 600; color: Palette.ink; }
+                                    Text { text: "Mantener sobre otras ventanas"; font-size: 12px; color: Palette.ink3; }
+                                }
+                                Rectangle { horizontal-stretch: 1; }
+                                Switch { checked: root.pinned; toggled(v) => { root.set-always-on-top(v); } }
+                            }
+                            Rectangle { height: 1px; background: Palette.line; }
+                            HorizontalLayout {
+                                height: 44px;
+                                padding-top: 8px;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Iniciar minimizado"; font-size: 13.5px; font-weight: 600; color: Palette.ink; }
+                                    Text { text: "Abrir directo en la bandeja"; font-size: 12px; color: Palette.ink3; }
+                                }
+                                Rectangle { horizontal-stretch: 1; }
+                                Switch { checked: root.start-minimized; toggled(v) => { root.set-start-minimized(v); } }
+                            }
+                            Rectangle { height: 1px; background: Palette.line; }
+                            HorizontalLayout {
+                                height: 44px;
+                                padding-top: 8px;
+                                VerticalLayout {
+                                    spacing: 1px;
+                                    Text { text: "Al cerrar, mantener en la bandeja"; font-size: 13.5px; font-weight: 600; color: Palette.ink; }
+                                    Text { text: "La X no cierra el programa"; font-size: 12px; color: Palette.ink3; }
+                                }
+                                Rectangle { horizontal-stretch: 1; }
+                                Switch { checked: root.close-to-tray; toggled(v) => { root.set-close-to-tray(v); } }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: Palette.line;
+                        background: Palette.card;
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 10px;
+                            CheckRow {
+                                checked: root.advanced;
+                                label: "Avanzado";
+                                toggled(v) => { root.set-advanced(v); }
+                            }
+                            if root.advanced : VerticalLayout {
+                                spacing: 10px;
+                                Rectangle { height: 1px; background: Palette.line; }
+                                HorizontalLayout {
+                                    height: 40px;
+                                    padding-top: 8px;
+                                    VerticalLayout {
+                                        spacing: 1px;
+                                        Text { text: "Modo altavoces"; font-size: 13.5px; font-weight: 600; color: Palette.ink; }
+                                        Text { text: "Sin procesamiento de voz"; font-size: 12px; color: Palette.ink3; }
+                                    }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Switch { checked: root.raw; toggled(v) => { root.set-raw(v); } }
+                                }
+                                HorizontalLayout {
+                                    Text { text: "AUTODIAGNÓSTICO"; font-size: 11.5px; font-weight: 700; letter-spacing: 1px; color: Palette.ink3; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Rectangle {
+                                        height: 30px;
+                                        border-radius: 8px;
+                                        border-width: 1px;
+                                        border-color: Palette.line;
+                                        background: Palette.field;
+                                        HorizontalLayout { padding-left: 12px; padding-right: 12px; Text { text: "Ejecutar"; font-size: 12.5px; font-weight: 600; color: Palette.ink2; vertical-alignment: center; } }
+                                        TouchArea { clicked => { root.run-diag(); } mouse-cursor: pointer; }
+                                    }
+                                }
+                                Rectangle {
+                                    height: 132px;
+                                    border-radius: 9px;
+                                    border-width: 1px;
+                                    border-color: Palette.line;
+                                    background: Palette.field;
+                                    clip: true;
+                                    Flickable {
+                                        width: 100%;
+                                        height: 100%;
+                                        viewport-width: self.width;
+                                        viewport-height: diag-text.preferred-height + 18px;
+                                        diag-text := Text {
+                                            x: 10px;
+                                            y: 9px;
+                                            width: parent.width - 20px;
+                                            text: root.diag-report;
+                                            font-family: "Cascadia Mono";
+                                            font-size: 12px;
+                                            color: Palette.ink2;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ───── Rendimiento ─────
+            Rectangle {
+                visible: root.tab == 4;
+                width: 100%;
+                height: 100%;
+                background: Palette.cream;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 10px;
+
+                    Text { text: "Rendimiento"; font-size: 18px; font-weight: 700; color: Palette.ink; }
+                    Text { text: "Contadores de la sesión"; font-size: 12px; color: Palette.ink3; }
+
+                    VerticalLayout {
+                        spacing: 7px;
+                        HorizontalLayout {
+                            spacing: 7px;
+                            Tile { horizontal-stretch: 1; label: root.tiles[0].label; value: root.tiles[0].value; }
+                            Tile { horizontal-stretch: 1; label: root.tiles[1].label; value: root.tiles[1].value; }
+                            Tile { horizontal-stretch: 1; label: root.tiles[2].label; value: root.tiles[2].value; }
+                        }
+                        HorizontalLayout {
+                            spacing: 7px;
+                            Tile { horizontal-stretch: 1; label: root.tiles[3].label; value: root.tiles[3].value; }
+                            Tile { horizontal-stretch: 1; label: root.tiles[4].label; value: root.tiles[4].value; }
+                            Tile { horizontal-stretch: 1; label: root.tiles[5].label; value: root.tiles[5].value; }
+                        }
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 1;
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: Palette.line;
+                        background: Palette.card;
+                        VerticalLayout {
+                            padding-top: 12px; padding-bottom: 12px; padding-left: 14px; padding-right: 14px;
+                            spacing: 2px;
+                            for p in root.stat-pairs : HorizontalLayout {
+                                spacing: 8px;
+                                Text { text: p.l1; horizontal-stretch: 1; font-size: 12px; color: Palette.ink3; vertical-alignment: center; }
+                                Text { text: p.v1; width: 64px; font-family: "Cascadia Mono"; font-size: 12px; color: Palette.ink2; horizontal-alignment: right; }
+                                Text { text: p.l2; horizontal-stretch: 1; font-size: 12px; color: Palette.ink3; vertical-alignment: center; }
+                                Text { text: p.v2; width: 64px; font-family: "Cascadia Mono"; font-size: 12px; color: Palette.ink2; horizontal-alignment: right; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ───────── toast ─────────
+        if root.toast-visible : Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: parent.height - 40px;
+            width: toast-text.preferred-width + 24px;
+            height: 28px;
+            border-radius: 14px;
+            background: Palette.ink;
+            toast-text := Text {
+                x: 12px;
+                width: parent.width - 24px;
+                height: parent.height;
+                text: root.toast-text;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: Palette.cream;
+                vertical-alignment: center;
+            }
+        }
+
+        // ───────── modales ─────────
+        if root.chooser-open || root.profile-save-open || root.eq-save-open : Rectangle {
+            width: 100%;
+            height: 100%;
+            background: #2E445959;
+
+            TouchArea {
+                clicked => {
+                    root.chooser-close();
+                    root.profile-save-cancel();
+                    root.eq-save-cancel();
+                }
+            }
+
+            if root.chooser-open : Rectangle {
+                width: 300px;
+                height: root.chooser-items.length > 9 ? 344px : 56px + root.chooser-items.length * 32px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Palette.line2;
+                background: Palette.card;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    Text { text: root.chooser-title; font-size: 14.5px; font-weight: 700; color: Palette.ink; }
+                    Flickable {
+                        height: root.chooser-items.length > 9 ? 288px : root.chooser-items.length * 32px;
+                        viewport-width: self.width;
+                        viewport-height: root.chooser-items.length * 32px;
+                        for item[i] in root.chooser-items : Rectangle {
+                            y: i * 32px;
+                            width: 100%;
+                            height: 30px;
+                            border-radius: 7px;
+                            background: i == root.chooser-selected ? Palette.sky-soft : transparent;
+                            Text { x: 8px; width: parent.width - 16px; height: parent.height; text: item; font-size: 13.5px; color: i == root.chooser-selected ? Palette.ink : Palette.ink2; vertical-alignment: center; }
+                            TouchArea { clicked => { root.chooser-picked(i); } mouse-cursor: pointer; }
+                        }
+                    }
+                }
+            }
+
+            if root.profile-save-open : Rectangle {
+                width: 300px;
+                height: 168px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Palette.line2;
+                background: Palette.card;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    Text { text: "Guardar perfil"; font-size: 14.5px; font-weight: 700; color: Palette.ink; }
+                    Text { text: "Nombre del perfil"; font-size: 12px; color: Palette.ink3; }
+                    InputField { text <=> root.profile-save-name; }
+                    Rectangle { vertical-stretch: 1; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        Rectangle { horizontal-stretch: 1; }
+                        Rectangle {
+                            height: 30px;
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: Palette.line;
+                            background: Palette.field;
+                            HorizontalLayout { padding-left: 12px; padding-right: 12px; Text { text: "Cancelar"; font-size: 12.5px; font-weight: 600; color: Palette.ink2; vertical-alignment: center; } }
+                            TouchArea { clicked => { root.profile-save-cancel(); } mouse-cursor: pointer; }
+                        }
+                        Rectangle {
+                            height: 30px;
+                            border-radius: 8px;
+                            background: Palette.leaf;
+                            HorizontalLayout { padding-left: 12px; padding-right: 12px; Text { text: "Guardar"; font-size: 12.5px; font-weight: 600; color: Palette.cream; vertical-alignment: center; } }
+                            TouchArea { clicked => { root.profile-save-confirm(root.profile-save-name); } mouse-cursor: pointer; }
+                        }
+                    }
+                }
+            }
+
+            if root.eq-save-open : Rectangle {
+                width: 300px;
+                height: 168px;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Palette.line2;
+                background: Palette.card;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    Text { text: "Guardar perfil de EQ"; font-size: 14.5px; font-weight: 700; color: Palette.ink; }
+                    Text { text: "Nombre del perfil"; font-size: 12px; color: Palette.ink3; }
+                    InputField { text <=> root.eq-save-name; }
+                    Rectangle { vertical-stretch: 1; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        Rectangle { horizontal-stretch: 1; }
+                        Rectangle {
+                            height: 30px;
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: Palette.line;
+                            background: Palette.field;
+                            HorizontalLayout { padding-left: 12px; padding-right: 12px; Text { text: "Cancelar"; font-size: 12.5px; font-weight: 600; color: Palette.ink2; vertical-alignment: center; } }
+                            TouchArea { clicked => { root.eq-save-cancel(); } mouse-cursor: pointer; }
+                        }
+                        Rectangle {
+                            height: 30px;
+                            border-radius: 8px;
+                            background: Palette.leaf;
+                            HorizontalLayout { padding-left: 12px; padding-right: 12px; Text { text: "Guardar"; font-size: 12.5px; font-weight: 600; color: Palette.cream; vertical-alignment: center; } }
+                            TouchArea { clicked => { root.eq-save-confirm(root.eq-save-name); } mouse-cursor: pointer; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

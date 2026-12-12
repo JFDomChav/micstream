@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta MicStream (la misma que la app de PC) -->
+    <color name="blue">#6380A6</color>
+    <color name="gray">#95A7BB</color>
+    <color name="cream">#F9F6EB</color>
+    <color name="sky">#5EADF2</color>
+    <color name="leaf">#547326</color>
+
+    <color name="ink">#2E4459</color>
+    <color name="ink2">#4F6B8A</color>
+    <color name="ink3">#7C90A8</color>
+    <color name="leaf_dark">#46621F</color>
+
+    <color name="card">#FFFCF2</color>
+    <color name="line">#386380A6</color>
+    <color name="line2">#6B6380A6</color>
+    <color name="field">#2995A7BB</color>
+    <color name="gray_soft">#3895A7BB</color>
+    <color name="sky_soft">#295EADF2</color>
+    <color name="leaf_soft">#21547326</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="ic_launcher_background">#F9F6EB</color>
+</resources>

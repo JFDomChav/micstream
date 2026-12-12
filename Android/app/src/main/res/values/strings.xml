@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MicStream</string>
+
+    <string name="profile_section">PERFIL</string>
+    <string name="last_profile">Último perfil</string>
+    <string name="profile_none">Sin perfil</string>
+    <string name="profile_hint_saved">Se recuerda el último perfil al abrir la app.</string>
+    <string name="profile_hint_empty">Guarda un perfil para recordarlo.</string>
+    <string name="save_profile">Guardar perfil</string>
+    <string name="delete_profile">Eliminar perfil</string>
+    <string name="choose_profile">Elegir perfil</string>
+
+    <string name="connection_section">CONEXIÓN</string>
+    <string name="ip_label">IP del PC</string>
+    <string name="ip_hint">192.168.1.42</string>
+    <string name="port_label">Puerto</string>
+    <string name="password_label">Contraseña</string>
+    <string name="password_hint">Contraseña compartida</string>
+    <string name="target_none">—</string>
+
+    <string name="quality_section">CALIDAD</string>
+    <string name="quality_economico">Económico</string>
+    <string name="quality_equilibrado">Equilibrado</string>
+    <string name="quality_maxima">Máxima</string>
+    <string name="quality_64">64 kbps</string>
+    <string name="quality_128">128 kbps</string>
+    <string name="quality_768">768 kbps</string>
+    <string name="codec">Códec</string>
+    <string name="frequency">Frecuencia</string>
+    <string name="bandwidth">Ancho de banda</string>
+    <string name="data">Datos</string>
+
+    <string name="stats_section">DETALLES</string>
+    <string name="stats_live">EN VIVO</string>
+    <string name="stats_sends">Envíos</string>
+    <string name="stats_rtt">RTT</string>
+    <string name="stats_loss">Pérdida</string>
+
+    <string name="background_section">SEGUNDO PLANO</string>
+    <string name="background_title">Evita cortes con la pantalla apagada</string>
+    <string name="background_text">Permite que MicStream ignore la optimización de batería para mantener la transmisión estable.</string>
+    <string name="allow">Permitir</string>
+    <string name="later">Ahora no</string>
+
+    <string name="bar_ready">Listo para transmitir</string>
+    <string name="bar_invalid">Revisa la conexión</string>
+    <string name="bar_live">Transmitiendo</string>
+    <string name="transmitir">Transmitir</string>
+    <string name="detener">Detener</string>
+    <string name="lock_note">Detén la transmisión para cambiar la conexión.</string>
+</resources>

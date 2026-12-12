@@ -1,0 +1,68 @@
+# ==========================================================================
+# MicStream · reglas de exclusión
+# ==========================================================================
+
+# --- Sistema y editores ---------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.iml
+.cache/
+.opencode/
+.playwright-mcp/
+
+# --- Android / Gradle -----------------------------------------------------
+Android/.gradle/
+Android/build/
+Android/app/build/
+Android/local.properties
+Android/.idea/
+Android/captures/
+Android/.externalNativeBuild/
+Android/.cxx/
+*.apk
+*.aab
+*.hprof
+*.keystore
+*.jks
+*.p12
+keystore.properties
+# Android/gradle/wrapper/gradle-wrapper.jar se conserva a propósito.
+
+# --- Rust -----------------------------------------------------------------
+target/
+PC-Rust/dist/
+PC-Rust/build/
+PC-Rust/*.exe
+PC-Rust/*.pdb
+*.profraw
+*.profdata
+
+# --- Artefactos de ejecución y diagnóstico --------------------------------
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.stackdump
+*.db-journal
+*.db-wal
+*.db-shm
+profiles.db
+last_session.json
+eq_config.json
+eq_profiles.json
+ui_config.json
+overlay_config.json
+addons_config.json
+micstream_selfcheck.txt
+nope.json
+
+# --- Android / Gradle (extra) ---------------------------------------------
+Android/.kotlin/

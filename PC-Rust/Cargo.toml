@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/micstream-core",
+    "crates/micstream-cli",
+    "crates/micstream-app",
+]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.92"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 2
+strip = true
+panic = "unwind"
